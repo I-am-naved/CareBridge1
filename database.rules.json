@@ -1,0 +1,50 @@
+{
+  "rules": {
+    "users": {
+      ".indexOn": [
+        "authUid",
+        "email"
+      ],
+      ".read": "auth != null && (root.child('users/admin/authUid').val() === auth.uid || (query.orderByChild == 'authUid' && query.equalTo == auth.uid) || (query.orderByChild == 'email' && query.equalTo == auth.token.email))",
+      "$userId": {
+        ".read": "auth != null && (!data.exists() || data.child('authUid').val() === auth.uid || root.child('users/admin/authUid').val() === auth.uid)",
+        ".write": "auth != null && (data.child('authUid').val() === auth.uid || root.child('users/admin/authUid').val() === auth.uid || (!data.exists() && newData.child('authUid').val() === auth.uid) || (!data.child('authUid').exists() && data.child('email').val() === auth.token.email))"
+      }
+    },
+    "appointment_offers": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "userId",
+        "status"
+      ],
+      "$offerId": {
+        ".write": "auth != null"
+      }
+    },
+    "notifications": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "recipientId",
+        "status"
+      ],
+      "$notificationId": {
+        ".write": "auth != null"
+      }
+    },
+    "doctors": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "accommodation_requests": {
+      ".read": "auth != null && root.child('users/admin/authUid').val() === auth.uid",
+      ".indexOn": [
+        "userId",
+        "status"
+      ],
+      "$requestId": {
+        ".read": "auth != null && (root.child('users/admin/authUid').val() === auth.uid || data.child('userId').val() === auth.uid || root.child('users').child(data.child('userId').val() + '').child('authUid').val() === auth.uid)",
+        ".write": "auth != null && (root.child('users/admin/authUid').val() === auth.uid || (!data.exists() && root.child('users').child(newData.child('userId').val() + '').child('authUid').val() === auth.uid) || root.child('users').child(data.child('userId').val() + '').child('authUid').val() === auth.uid)"
+      }
+    }
+  }
+}

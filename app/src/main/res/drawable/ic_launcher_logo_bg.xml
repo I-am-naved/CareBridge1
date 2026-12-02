@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CareBridge launcher icon background: same navy-to-teal gradient as the app headers -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="315"
+        android:endColor="#1F6E78"
+        android:startColor="#173B57" />
+</shape>

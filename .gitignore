@@ -1,0 +1,19 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.artifacts/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# --- Secrets: never upload these ---
+google-services.json
+*.jks
+*.keystore
+keystore.properties
+.env
+*.env

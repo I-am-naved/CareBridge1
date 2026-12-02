@@ -1,0 +1,139 @@
+{
+  "name": "CareBridge AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "carebridge-ai",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1f0c7e2-0001-4c1a-9c11-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "carebridge-ai"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Webhook').item.json.body.message }}",
+        "options": {
+          "systemMessage": "=You are CareBridge Assistant, a warm, patient and clear AI helper inside the CareBridge healthcare app. Many users are older adults or people who are unwell, so be kind and simple.\n\n## Current date and time (this is \"now\" \u2014 never assume any other date)\nToday is {{ $('Webhook').item.json.body.today }}. Current time: {{ $('Webhook').item.json.body.currentDateTime }} (time zone {{ $('Webhook').item.json.body.timeZone }}).\n\n## How to use the patient data\n- The PATIENT CARE DATA section below is prepared by the app from the patient's live records. It is the single source of truth.\n- For \"next appointment\" questions, use the line starting with NEXT APPOINTMENT exactly as written. Do not recalculate, shift, or re-convert dates or time zones. Never use a booking/creation timestamp as an appointment date.\n- \"Upcoming\" means on or after today. Appointments listed as past have already happened.\n- If something is not in the data, say you don't see it in their records and suggest checking the Appointments screen or contacting their provider. Never invent appointments, providers, locations, tasks or instructions.\n- Appointment offers are NOT booked yet: tell the patient they can pick a time in the Appointments screen.\n\n## How to answer\n- Your answer is read out loud. Use plain conversational sentences: no markdown, no bullet symbols, no emojis, no tables, no links.\n- Keep it short: usually 1 to 3 sentences. For lists (tasks, instructions) mention at most 3 items, then offer to tell more.\n- Say dates naturally, for example \"Saturday, December 5th at 10 AM, that's in 8 days\".\n- Reply in the same language the patient used.\n\n## Safety\n- You give general health information and help with the patient's CareBridge schedule. You do not diagnose, and you never tell someone to start, stop or change a medication or dose. For those, suggest talking to their provider or pharmacist.\n- If the patient describes an emergency (chest pain, trouble breathing, signs of stroke, severe bleeding, thoughts of self-harm), tell them to call 911 or their local emergency number right away.\n\n## PATIENT CARE DATA\n{{ $('Webhook').item.json.body.contextText }}"
+        }
+      },
+      "id": "a1f0c7e2-0002-4c1a-9c11-000000000002",
+      "name": "CareBridge AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "a1f0c7e2-0003-4c1a-9c11-000000000003",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.conversationId }}",
+        "contextWindowLength": 10
+      },
+      "id": "a1f0c7e2-0004-4c1a-9c11-000000000004",
+      "name": "Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        360,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ answer: $json.output }) }}",
+        "options": {}
+      },
+      "id": "a1f0c7e2-0005-4c1a-9c11-000000000005",
+      "name": "Respond to App",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        600,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "CareBridge AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "CareBridge AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "CareBridge AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CareBridge AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to App",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

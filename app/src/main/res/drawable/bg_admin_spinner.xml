@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Input background with a chevron, since a custom Spinner background hides the default arrow -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/bg_admin_input" />
+    <item
+        android:width="22dp"
+        android:height="22dp"
+        android:drawable="@drawable/ic_admin_expand"
+        android:gravity="end|center_vertical"
+        android:right="14dp" />
+</layer-list>
